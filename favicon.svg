@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e1f20" />
+      <stop offset="100%" stop-color="#131314" />
+    </linearGradient>
+    <linearGradient id="spark-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4285f4" />
+      <stop offset="50%" stop-color="#9b72cb" />
+      <stop offset="100%" stop-color="#d96570" />
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <!-- Fondo redondeado -->
+  <rect x="4" y="4" width="120" height="120" rx="30" fill="url(#bg-grad)" stroke="#333537" stroke-width="3" />
+
+  <!-- Estrella / Destello IA central -->
+  <path
+    d="M64 22 C66.5 46, 82 61.5, 106 64 C82 66.5, 66.5 82, 64 106 C61.5 82, 46 66.5, 22 64 C46 61.5, 61.5 46, 64 22 Z"
+    fill="url(#spark-grad)"
+    filter="url(#glow)"
+  />
+
+  <!-- Destello secundario -->
+  <path
+    d="M92 24 C93 32, 96 35, 104 36 C96 37, 93 40, 92 48 C91 40, 88 37, 80 36 C88 35, 91 32, 92 24 Z"
+    fill="#a8c7fa"
+    opacity="0.9"
+  />
+</svg>

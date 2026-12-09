@@ -1,0 +1,1736 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#131314">
+    <title>个噢个噢高哦</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+    <link rel="manifest" href="./manifest.json">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        gemini: {
+                            bg: 'var(--bg-main, #131314)',
+                            surface: 'var(--bg-surface, #1e1f20)',
+                            hover: 'var(--bg-hover, #333537)',
+                            text: 'var(--text-main, #e3e3e3)',
+                            subtext: 'var(--text-sub, #c4c7c5)'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root, [data-theme="dark"] {
+            --bg-main: #131314;
+            --bg-surface: #1e1f20;
+            --bg-hover: #333537;
+            --text-main: #e3e3e3;
+            --text-sub: #c4c7c5;
+        }
+        [data-theme="midnight"] {
+            --bg-main: #090d16;
+            --bg-surface: #111827;
+            --bg-hover: #1f2937;
+            --text-main: #f3f4f6;
+            --text-sub: #9ca3af;
+        }
+        [data-theme="amoled"] {
+            --bg-main: #000000;
+            --bg-surface: #121212;
+            --bg-hover: #242424;
+            --text-main: #ffffff;
+            --text-sub: #a3a3a3;
+        }
+        [data-theme="light"] {
+            --bg-main: #ffffff;
+            --bg-surface: #f0f4f9;
+            --bg-hover: #e1e5ea;
+            --text-main: #1f1f1f;
+            --text-sub: #444746;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #444746; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #5f6368; }
+        
+        .gradient-text {
+            background: linear-gradient(74deg, #4285f4 0, #9b72cb 9%, #d96570 20%, #d96570 24%, #9b72cb 35%, #4285f4 44%, #9b72cb 50%, #d96570 56%, #4285f4 75%, #9b72cb 100%);
+            background-size: 400% 100%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradient-shift 8s ease infinite;
+        }
+
+        @keyframes gradient-shift {
+            0% { background-position: 100% 0; }
+            50% { background-position: 0 0; }
+            100% { background-position: 100% 0; }
+        }
+
+        .markdown-body pre {
+            background-color: #18191a;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            overflow-x: auto;
+            margin: 0.75rem 0;
+            border: 1px solid #333537;
+            position: relative;
+        }
+        .markdown-body code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            color: #a8c7fa;
+            font-size: 0.875rem;
+        }
+        .markdown-body p {
+            margin-bottom: 0.65rem;
+            line-height: 1.65;
+        }
+        .markdown-body p:last-child {
+            margin-bottom: 0;
+        }
+        .markdown-body ul {
+            list-style-type: disc;
+            padding-left: 1.5rem;
+            margin-bottom: 0.65rem;
+        }
+        .markdown-body ol {
+            list-style-type: decimal;
+            padding-left: 1.5rem;
+            margin-bottom: 0.65rem;
+        }
+
+        /* Typing indicator dots */
+        .typing-dot {
+            animation: typingBounce 1.4s infinite ease-in-out both;
+        }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes typingBounce {
+            0%, 80%, 100% { transform: scale(0); opacity: 0.4; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden font-sans antialiased text-gemini-text selection:bg-blue-500/30">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-black/60 z-30 hidden md:hidden backdrop-blur-xs"></div>
+
+    <!-- Sidebar (Desktop/Mobile overlay) -->
+    <aside id="sidebar" class="fixed md:static inset-y-0 left-0 hidden md:flex flex-col w-[280px] bg-gemini-surface md:bg-gemini-surface/60 h-full p-3 transition-all duration-300 z-40 border-r border-gemini-hover/50">
+        <div class="flex items-center justify-between mb-4 mt-2 px-2">
+            <button id="toggle-sidebar" class="w-10 h-10 rounded-full hover:bg-gemini-hover flex items-center justify-center text-gemini-subtext transition-colors" title="Contraer/Expandir menú">
+                <i class="fa-solid fa-bars text-lg"></i>
+            </button>
+            <span class="text-xs font-semibold text-gemini-subtext uppercase tracking-wider">Historial</span>
+            <button id="close-sidebar-mobile" class="md:hidden w-10 h-10 rounded-full hover:bg-gemini-hover flex items-center justify-center text-gemini-subtext transition-colors">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+        
+        <button id="new-chat-btn" class="flex items-center justify-between bg-gemini-bg hover:bg-gemini-hover text-sm font-medium py-2.5 px-4 rounded-full w-full transition-colors mb-4 border border-gemini-hover/60 shadow-sm">
+            <div class="flex items-center gap-3">
+                <i class="fa-solid fa-plus text-blue-400"></i>
+                <span>Nuevo chat</span>
+            </div>
+            <span class="text-[10px] text-gemini-subtext bg-gemini-surface px-2 py-0.5 rounded-full">Ctrl+K</span>
+        </button>
+
+        <!-- Buscador de chats -->
+        <div class="relative mb-3 px-1">
+            <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-xs text-gemini-subtext"></i>
+            <input type="text" id="search-chats-input" placeholder="Buscar chats..." class="w-full bg-gemini-bg/70 border border-gemini-hover/50 rounded-full pl-8 pr-3 py-1.5 text-xs text-gemini-text focus:outline-none focus:border-blue-500 transition-colors">
+        </div>
+
+        <div class="flex-1 overflow-y-auto pr-1">
+            <div class="flex items-center justify-between px-3 mb-2">
+                <p class="text-xs font-semibold text-gemini-subtext">Conversaciones</p>
+                <span id="chats-counter-badge" class="text-[10px] text-gemini-subtext">1</span>
+            </div>
+            <div id="recent-chats-list" class="space-y-1">
+                <!-- Chats dinámicos -->
+            </div>
+        </div>
+
+        <div class="mt-auto space-y-1 pt-3 border-t border-gemini-hover/70">
+            <button id="btn-prompts-gallery" class="w-full text-left flex items-center gap-3 px-4 py-2 rounded-full hover:bg-gemini-hover text-sm transition-colors">
+                <i class="fa-solid fa-wand-magic-sparkles text-purple-400 w-4 text-center"></i>
+                <span>Galería de Prompts</span>
+            </button>
+            <button id="btn-export-chat" class="w-full text-left flex items-center gap-3 px-4 py-2 rounded-full hover:bg-gemini-hover text-sm transition-colors">
+                <i class="fa-solid fa-download text-emerald-400 w-4 text-center"></i>
+                <span>Exportar chat</span>
+            </button>
+            <button id="btn-ayuda" class="w-full text-left flex items-center gap-3 px-4 py-2 rounded-full hover:bg-gemini-hover text-sm transition-colors">
+                <i class="fa-regular fa-circle-question text-blue-400 w-4 text-center"></i>
+                <span>Ayuda y Trucos</span>
+            </button>
+            <button id="btn-actividad" class="w-full text-left flex items-center gap-3 px-4 py-2 rounded-full hover:bg-gemini-hover text-sm transition-colors">
+                <i class="fa-solid fa-clock-rotate-left text-amber-400 w-4 text-center"></i>
+                <span>Actividad y Stats</span>
+            </button>
+            <button id="btn-config" class="w-full text-left flex items-center gap-3 px-4 py-2 rounded-full hover:bg-gemini-hover text-sm transition-colors">
+                <i class="fa-solid fa-sliders text-pink-400 w-4 text-center"></i>
+                <span>Ajustes Avanzados</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col h-full relative bg-gemini-bg w-full">
+        
+        <!-- Header -->
+        <header class="flex items-center justify-between p-4 z-10 w-full border-b border-gemini-hover/20">
+            <div class="flex items-center gap-2">
+                <button id="toggle-sidebar-mobile" class="md:hidden w-10 h-10 rounded-full hover:bg-gemini-hover flex items-center justify-center text-gemini-subtext transition-colors">
+                    <i class="fa-solid fa-bars text-lg"></i>
+                </button>
+                <div class="flex items-center gap-1.5 cursor-pointer hover:bg-gemini-hover px-3 py-1.5 rounded-xl transition-colors" id="brand-header-btn" title="Ver información del sistema">
+                    <span class="text-xl font-medium text-gemini-text tracking-tight">个噢个噢高哦</span>
+                    <span id="pro-badge" class="hidden ml-1.5 px-2 py-0.5 bg-gradient-to-r from-blue-500 to-purple-500 text-white text-[10px] font-bold rounded-full uppercase tracking-wider">Advanced</span>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Botón Rápido de Voz (TTS) -->
+                <button id="toggle-auto-tts" class="w-9 h-9 rounded-full bg-gemini-surface border border-gemini-hover hover:bg-gemini-hover flex items-center justify-center text-gemini-subtext transition-colors" title="Lectura automática en voz alta (OFF)">
+                    <i class="fa-solid fa-volume-xmark text-sm" id="auto-tts-icon"></i>
+                </button>
+
+                <!-- Botón Rápido de Tema -->
+                <button id="quick-theme-btn" class="w-9 h-9 rounded-full bg-gemini-surface border border-gemini-hover hover:bg-gemini-hover flex items-center justify-center text-gemini-subtext transition-colors" title="Cambiar tema visual">
+                    <i class="fa-solid fa-palette text-sm"></i>
+                </button>
+
+                <!-- Selector de Modelos -->
+                <select id="model-switcher" class="bg-gemini-surface border border-gemini-hover rounded-xl px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm text-gemini-text hover:border-blue-500 focus:outline-none transition-all cursor-pointer shadow-sm">
+                    <option value="flash">Flash 3 (Rápido)</option>
+                    <option value="flash-lite">Flash-Lite (Ultraligero)</option>
+                    <option value="thinking">Deep Think (Razonamiento)</option>
+                    <option value="pro" disabled id="pro-model-opt">Pro Multi-App (Bloqueado 🔒)</option>
+                </select>
+
+                <!-- Avatar / Perfil -->
+                <button id="user-profile-btn" class="w-9 h-9 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-500 text-white flex items-center justify-center text-sm font-bold border-2 border-gemini-bg cursor-pointer shadow-lg hover:brightness-110 transition-all" title="Perfil y Personalidad">
+                    U
+                </button>
+            </div>
+        </header>
+
+        <!-- Chat Area -->
+        <div id="chat-container" class="flex-1 overflow-y-auto px-4 md:px-20 lg:px-48 pb-48 scroll-smooth">
+            
+            <!-- Welcome Screen -->
+            <div id="welcome-screen" class="flex flex-col h-full items-center justify-center max-w-3xl mx-auto w-full mt-[-10px]">
+                <div class="w-full text-center md:text-left">
+                    <h1 class="text-4xl md:text-5xl font-semibold mb-2 gradient-text tracking-tight" id="welcome-greeting">Hola.</h1>
+                    <h2 class="text-2xl md:text-4xl font-semibold mb-10 tracking-tight text-gemini-subtext">¿En qué puedo ayudarte hoy?</h2>
+                </div>
+                
+                <!-- Suggestion Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 w-full">
+                    <button type="button" class="suggestion-card bg-gemini-surface p-4 rounded-2xl text-left hover:bg-gemini-hover transition-all h-32 flex flex-col justify-between border border-gemini-hover/40 hover:border-blue-500/40 shadow-xs">
+                        <span class="text-sm">Explícame cómo funciona una red neuronal</span>
+                        <i class="fa-regular fa-lightbulb text-blue-400 text-lg self-end"></i>
+                    </button>
+                    <button type="button" class="suggestion-card bg-gemini-surface p-4 rounded-2xl text-left hover:bg-gemini-hover transition-all h-32 flex flex-col justify-between border border-gemini-hover/40 hover:border-purple-500/40 shadow-xs">
+                        <span class="text-sm">Resume un texto largo de forma concisa</span>
+                        <i class="fa-solid fa-pen-nib text-purple-400 text-lg self-end"></i>
+                    </button>
+                    <button type="button" class="suggestion-card bg-gemini-surface p-4 rounded-2xl text-left hover:bg-gemini-hover transition-all h-32 flex flex-col justify-between border border-gemini-hover/40 hover:border-emerald-500/40 shadow-xs">
+                        <span class="text-sm">Crea una app web con varios archivos</span>
+                        <i class="fa-solid fa-code text-emerald-400 text-lg self-end"></i>
+                    </button>
+                    <button type="button" class="suggestion-card bg-gemini-surface p-4 rounded-2xl text-left hover:bg-gemini-hover transition-all h-32 flex flex-col justify-between border border-gemini-hover/40 hover:border-pink-500/40 shadow-xs">
+                        <span class="text-sm">Ayúdame a resolver una ecuación diferencial</span>
+                        <i class="fa-solid fa-square-root-variable text-pink-400 text-lg self-end"></i>
+                    </button>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-center gap-2 mt-8">
+                    <p id="status-text" class="text-xs text-gemini-subtext text-center bg-gemini-surface py-1.5 px-4 rounded-full border border-gemini-hover">
+                        Versión Estándar: <span id="msg-count" class="font-bold text-gemini-text">0</span>/5 mensajes usados
+                    </p>
+                    <span id="active-persona-pill" class="text-xs text-gemini-subtext bg-gemini-surface py-1.5 px-3.5 rounded-full border border-gemini-hover">
+                        Personalidad: <strong class="text-gemini-text">Equilibrada</strong>
+                    </span>
+                    <span id="memory-status-pill" class="text-xs text-gemini-subtext bg-gemini-surface py-1.5 px-3.5 rounded-full border border-gemini-hover">
+                        <i class="fa-solid fa-brain text-purple-400 mr-1"></i> Memoria: <strong class="text-gemini-text">Activa</strong>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Active Chat Feed -->
+            <div id="chat-feed" class="hidden flex-col space-y-6 max-w-3xl mx-auto w-full pt-6"></div>
+        </div>
+
+        <!-- Bottom Input Container -->
+        <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-gemini-bg via-gemini-bg to-transparent pt-6 pb-4 px-4 md:px-20 lg:px-48">
+            <div class="max-w-3xl mx-auto relative">
+                
+                <!-- Floating Plus Menu -->
+                <div id="plus-menu" class="hidden absolute bottom-full left-0 mb-3 w-72 bg-gemini-surface border border-gemini-hover rounded-2xl shadow-2xl p-2 z-30">
+                    <button type="button" id="menu-upload-files" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gemini-hover text-sm text-gemini-text transition-colors text-left">
+                        <i class="fa-solid fa-paperclip text-blue-400 w-4 text-center"></i>
+                        <span>Subir archivos o imágenes</span>
+                    </button>
+                    <button type="button" id="menu-take-photo" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gemini-hover text-sm text-gemini-text transition-colors text-left">
+                        <i class="fa-solid fa-camera text-emerald-400 w-4 text-center"></i>
+                        <span>Tomar foto</span>
+                    </button>
+                    <div class="my-1 border-t border-gemini-hover/60"></div>
+                    <button type="button" data-mode="code" class="mode-option-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-gemini-hover text-sm text-gemini-text transition-colors text-left">
+                        <i class="fa-solid fa-code text-purple-400 w-4 text-center"></i>
+                        <span>Crear con código</span>
+                    </button>
+                    <button type="button" data-mode="math" class="mode-option-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-gemini-hover text-sm text-gemini-text transition-colors text-left">
+                        <i class="fa-solid fa-square-root-variable text-pink-400 w-4 text-center"></i>
+                        <span>Ayuda de Matemáticas</span>
+                    </button>
+                    <button type="button" data-mode="tools" class="mode-option-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-gemini-hover text-sm text-gemini-text transition-colors text-left">
+                        <i class="fa-solid fa-toolbox text-orange-400 w-4 text-center"></i>
+                        <span>Guía de herramientas</span>
+                    </button>
+                    <button type="button" data-mode="translator" class="mode-option-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-gemini-hover text-sm text-gemini-text transition-colors text-left">
+                        <i class="fa-solid fa-language text-cyan-400 w-4 text-center"></i>
+                        <span>Traductor Políglota</span>
+                    </button>
+                    <button type="button" data-mode="writer" class="mode-option-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-gemini-hover text-sm text-gemini-text transition-colors text-left">
+                        <i class="fa-solid fa-feather-pointed text-rose-400 w-4 text-center"></i>
+                        <span>Escritor Creativo</span>
+                    </button>
+                    <button type="button" data-mode="tutor" class="mode-option-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-gemini-hover text-sm text-gemini-text transition-colors text-left">
+                        <i class="fa-solid fa-graduation-cap text-indigo-400 w-4 text-center"></i>
+                        <span>Tutor Socrático</span>
+                    </button>
+                    <div class="my-1 border-t border-gemini-hover/60"></div>
+                    <button type="button" id="menu-go-dumb" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-gemini-hover text-sm text-gemini-text transition-colors text-left">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-face-dizzy text-yellow-400 w-4 text-center"></i>
+                            <span>Modo Tonto</span>
+                        </div>
+                        <span id="dumb-status-pill" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-gemini-bg text-gemini-subtext">OFF</span>
+                    </button>
+                </div>
+
+                <!-- File Previews -->
+                <div id="file-preview-container" class="hidden flex-wrap gap-2 mb-2"></div>
+
+                <!-- Active Mode Badge -->
+                <div id="active-mode-container" class="hidden mb-2">
+                    <span class="inline-flex items-center gap-2 bg-gemini-surface border border-gemini-hover px-3 py-1 rounded-full text-xs text-gemini-text">
+                        <i id="active-mode-icon" class="fa-solid fa-code text-purple-400"></i>
+                        <span id="active-mode-text">Modo activo</span>
+                        <button type="button" id="clear-mode-btn" class="hover:text-red-400 ml-1"><i class="fa-solid fa-xmark"></i></button>
+                    </span>
+                </div>
+
+                <!-- Input Box -->
+                <form id="chat-form" class="bg-gemini-surface border border-gemini-hover focus-within:border-blue-500/70 rounded-3xl p-2 flex items-end gap-2 shadow-xl transition-colors">
+                    <button type="button" id="btn-upload" class="w-10 h-10 rounded-full hover:bg-gemini-hover flex items-center justify-center text-gemini-subtext hover:text-gemini-text shrink-0 transition-colors" title="Más opciones">
+                        <i id="plus-icon" class="fa-solid fa-plus text-base transition-transform duration-200"></i>
+                    </button>
+
+                    <input type="file" id="file-upload" multiple class="hidden">
+                    <input type="file" id="camera-upload" accept="image/*" capture="environment" class="hidden">
+
+                    <textarea id="user-input" rows="1" placeholder="Pregunta lo que quieras a 个噢个噢高哦..." class="flex-1 bg-transparent text-gemini-text placeholder-gemini-subtext text-[15px] py-2.5 px-2 focus:outline-none resize-none max-h-[200px]" style="height: 44px;"></textarea>
+
+                    <button type="button" id="mic-btn" class="w-10 h-10 rounded-full hover:bg-gemini-hover flex items-center justify-center text-gemini-subtext hover:text-gemini-text shrink-0 transition-colors" title="Dictar por voz">
+                        <i id="mic-icon" class="fa-solid fa-microphone text-base"></i>
+                    </button>
+
+                    <button type="submit" id="send-btn" class="w-10 h-10 rounded-full bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white flex items-center justify-center shrink-0 transition-colors shadow-md" title="Enviar mensaje">
+                        <i class="fa-solid fa-arrow-up text-sm"></i>
+                    </button>
+                </form>
+
+                <div class="flex items-center justify-between px-3 mt-1.5 text-[11px] text-gemini-subtext">
+                    <span>个噢个噢高哦 puede cometer errores. Verifica la información importante.</span>
+                    <span id="char-counter">0 caracteres</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- App Modal -->
+    <div id="app-modal" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-50 hidden opacity-0 transition-opacity duration-200 flex items-center justify-center p-4">
+        <div class="bg-gemini-surface border border-gemini-hover rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-gemini-hover/70">
+                <h3 id="modal-title" class="text-sm font-semibold text-gemini-text flex items-center gap-2"></h3>
+                <button type="button" id="close-modal" class="w-8 h-8 rounded-full hover:bg-gemini-hover flex items-center justify-center text-gemini-subtext hover:text-gemini-text transition-colors">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="modal-body" class="p-5 text-gemini-subtext max-h-[75vh] overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // --- Environment Variable / Secret Resolution ---
+        function getEnvGeminiApiKey() {
+            try {
+                if (typeof process !== 'undefined' && process.env && process.env.GEMINI_API_KEY) {
+                    return process.env.GEMINI_API_KEY;
+                }
+            } catch (e) {}
+            try {
+                if (typeof window !== 'undefined' && window.GEMINI_API_KEY) {
+                    return window.GEMINI_API_KEY;
+                }
+                if (typeof window !== 'undefined' && window.env && window.env.GEMINI_API_KEY) {
+                    return window.env.GEMINI_API_KEY;
+                }
+            } catch (e) {}
+            return "";
+        }
+
+        // --- Cloud Storage (Firestore) Setup ---
+        let db = null;
+        let auth = null;
+        let currentUserId = null;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+        async function initCloudMemory() {
+            try {
+                if (typeof __firebase_config === 'undefined') return;
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                currentUserId = auth.currentUser?.uid;
+                if (!currentUserId) return;
+
+                const memoryDocRef = doc(db, 'artifacts', appId, 'users', currentUserId, 'chatMemory', 'state');
+                onSnapshot(memoryDocRef, (snap) => {
+                    if (snap.exists()) {
+                        const data = snap.data();
+                        if (data.sessionsJson) {
+                            const loadedSessions = JSON.parse(data.sessionsJson);
+                            if (Array.isArray(loadedSessions) && loadedSessions.length > 0) {
+                                sessions = loadedSessions;
+                                if (!sessions.some(s => s.id === currentSessionId)) {
+                                    currentSessionId = sessions[0].id;
+                                }
+                                renderSessionsList(searchChatsInput.value);
+                                renderCurrentSessionMessages();
+                            }
+                        }
+                        if (typeof data.messageCount === 'number') {
+                            messageCount = data.messageCount;
+                            updateCounterUI();
+                        }
+                        if (data.isPro && !isPro) {
+                            activateProMode(false);
+                        }
+                        if (data.settings) {
+                            appSettings = { ...DEFAULT_SETTINGS, ...data.settings };
+                            applySettingsToUI();
+                        }
+                    }
+                }, (err) => {
+                    console.error("Error escuchando memoria:", err);
+                });
+            } catch (e) {
+                console.error("Error inicializando memoria persistente:", e);
+            }
+        }
+
+        async function syncMemoryToCloud() {
+            if (!db || !currentUserId) return;
+            try {
+                // Guardamos mensajes y metadatos (omitimos base64 pesados de imágenes para no superar 1MB por documento)
+                const lightweightSessions = sessions.map(s => ({
+                    id: s.id,
+                    title: s.title,
+                    messages: s.messages.map(m => ({
+                        role: m.role,
+                        text: m.text,
+                        isDumb: m.isDumb || false,
+                        files: (m.files || []).map(f => ({
+                            name: f.name,
+                            mimeType: f.mimeType,
+                            isImage: f.isImage
+                        }))
+                    }))
+                }));
+
+                const memoryDocRef = doc(db, 'artifacts', appId, 'users', currentUserId, 'chatMemory', 'state');
+                await setDoc(memoryDocRef, {
+                    sessionsJson: JSON.stringify(lightweightSessions),
+                    messageCount: messageCount,
+                    isPro: isPro,
+                    settings: appSettings,
+                    updatedAt: Date.now()
+                });
+            } catch (e) {
+                console.error("Error guardando memoria:", e);
+            }
+        }
+
+        // --- App Settings & State ---
+        const DEFAULT_SETTINGS = {
+            theme: 'dark',
+            temperature: 0.7,
+            responseLength: 'normal', // 'concise', 'normal', 'detailed'
+            persona: 'balanced',      // 'balanced', 'sarcastic', 'professional', 'pirate', 'teacher'
+            customInstruction: '',
+            userName: 'Usuario',
+            autoSpeak: false,
+            chatMemoryEnabled: true,
+            memoryWindow: 20
+        };
+
+        let appSettings = { ...DEFAULT_SETTINGS };
+
+        function saveSettings() {
+            try {
+                localStorage.setItem('go_ai_settings_v2', JSON.stringify(appSettings));
+            } catch (e) {}
+            applySettingsToUI();
+            syncMemoryToCloud();
+        }
+
+        try {
+            const saved = localStorage.getItem('go_ai_settings_v2');
+            if (saved) appSettings = { ...DEFAULT_SETTINGS, ...JSON.parse(saved) };
+        } catch (e) {}
+
+        let messageCount = 0;
+        let isPro = false;
+        let isManualDumb = false;
+        let activeToolMode = null; // 'code', 'math', 'tools', 'translator', 'writer', 'tutor', or null
+        let attachedFiles = [];
+        let activityLog = [];
+
+        // Multi-Session Management
+        let sessions = [
+            { id: 'chat-' + Date.now(), title: 'Asistente Virtual', messages: [] }
+        ];
+        let currentSessionId = sessions[0].id;
+        
+        const UNLOCK_CODE = "UNI-PROI-2026";
+        const MAX_MESSAGES = 5;
+
+        const DUMB_RESPONSES = [
+            "Uga buga... yo olvidar cómo pensar. ¿Las nubes saben a algodón de azúcar? ☁️🍌",
+            "Grrr... cerebro haciendo ruido de microondas: mmmmmmmmmm BEEP. 🥔",
+            "Yo contar hasta patata. Uno, dos, plátano, siete. 🐒✨",
+            "¿Qué es código? ¿Se come con ketchup? Mi neurona se fue de vacaciones. 🏖️🤪",
+            "Blub blub... soy un pez dorado en un teclado. Glup. 🐠💻",
+            "Error 404: Inteligencia no encontrada. ¿Quieres un calcetín usado? 🧦",
+            "Bip bop... cargando neurona... falló con éxito. ¿Hablamos de piedras? 🪨"
+        ];
+
+        const PROMPT_TEMPLATES = [
+            { title: "Explicar como a un niño de 5 años", icon: "fa-child-reaching", color: "text-blue-400", prompt: "Explícame de forma muy sencilla y con ejemplos cotidianos qué es la computación cuántica." },
+            { title: "Generar idea de proyecto web", icon: "fa-rocket", color: "text-purple-400", prompt: "Dame 3 ideas innovadoras para una aplicación web con diseño moderno y dime cómo estructurarlas." },
+            { title: "Plan de estudio semanal", icon: "fa-calendar-check", color: "text-emerald-400", prompt: "Crea un plan de estudio semanal organizado para aprender desarrollo web desde cero." },
+            { title: "Depurar y mejorar texto", icon: "fa-spell-check", color: "text-amber-400", prompt: "Actúa como editor profesional y mejora la claridad, tono y gramática del siguiente texto: " },
+            { title: "Juego de rol interactivo", icon: "fa-dragon", color: "text-red-400", prompt: "Inicia una aventura de texto interactiva de ciencia ficción donde yo tomo las decisiones en cada turno." },
+            { title: "Entrevista técnica simulada", icon: "fa-user-tie", color: "text-cyan-400", prompt: "Hazme una entrevista técnica paso a paso para un puesto de desarrollador frontend. Haz una pregunta a la vez." }
+        ];
+
+        // --- DOM Elements ---
+        const chatContainer = document.getElementById('chat-container');
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const chatFeed = document.getElementById('chat-feed');
+        const chatForm = document.getElementById('chat-form');
+        const userInput = document.getElementById('user-input');
+        const sendBtn = document.getElementById('send-btn');
+        const msgCountSpan = document.getElementById('msg-count');
+        const statusText = document.getElementById('status-text');
+        const proBadge = document.getElementById('pro-badge');
+        const modelSwitcher = document.getElementById('model-switcher');
+        const proModelOpt = document.getElementById('pro-model-opt');
+        const charCounter = document.getElementById('char-counter');
+
+        // Plus Menu & Attachments
+        const btnUpload = document.getElementById('btn-upload');
+        const plusIcon = document.getElementById('plus-icon');
+        const plusMenu = document.getElementById('plus-menu');
+        const menuUploadFiles = document.getElementById('menu-upload-files');
+        const menuTakePhoto = document.getElementById('menu-take-photo');
+        const menuGoDumb = document.getElementById('menu-go-dumb');
+        const dumbStatusPill = document.getElementById('dumb-status-pill');
+        const fileUploadInput = document.getElementById('file-upload');
+        const cameraUploadInput = document.getElementById('camera-upload');
+        const filePreviewContainer = document.getElementById('file-preview-container');
+
+        // Active Mode Badge
+        const activeModeContainer = document.getElementById('active-mode-container');
+        const activeModeIcon = document.getElementById('active-mode-icon');
+        const activeModeText = document.getElementById('active-mode-text');
+        const clearModeBtn = document.getElementById('clear-mode-btn');
+
+        // Sidebar & Modal
+        const sidebar = document.getElementById('sidebar');
+        const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+        const recentChatsList = document.getElementById('recent-chats-list');
+        const searchChatsInput = document.getElementById('search-chats-input');
+        const chatsCounterBadge = document.getElementById('chats-counter-badge');
+        const appModal = document.getElementById('app-modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalBody = document.getElementById('modal-body');
+
+        // --- Apply Settings to UI ---
+        function applySettingsToUI() {
+            document.documentElement.setAttribute('data-theme', appSettings.theme);
+            const greetingEl = document.getElementById('welcome-greeting');
+            if (greetingEl) {
+                greetingEl.textContent = appSettings.userName && appSettings.userName !== 'Usuario'
+                    ? `Hola, ${appSettings.userName}.`
+                    : 'Hola.';
+            }
+            const avatarBtn = document.getElementById('user-profile-btn');
+            if (avatarBtn) {
+                avatarBtn.textContent = (appSettings.userName || 'U').charAt(0).toUpperCase();
+            }
+            const personaNames = {
+                balanced: 'Equilibrada',
+                professional: 'Profesional',
+                sarcastic: 'Sarcástica',
+                pirate: 'Pirata 🏴‍☠️',
+                teacher: 'Profesor Paciente'
+            };
+            const personaPill = document.getElementById('active-persona-pill');
+            if (personaPill) {
+                personaPill.innerHTML = `Personalidad: <strong class="text-gemini-text">${personaNames[appSettings.persona] || 'Equilibrada'}</strong>`;
+            }
+            const memoryPill = document.getElementById('memory-status-pill');
+            if (memoryPill) {
+                memoryPill.innerHTML = appSettings.chatMemoryEnabled
+                    ? `<i class="fa-solid fa-brain text-purple-400 mr-1"></i> Memoria: <strong class="text-gemini-text">Activa (${appSettings.memoryWindow} msgs)</strong>`
+                    : `<i class="fa-solid fa-brain text-gemini-subtext mr-1"></i> Memoria: <strong class="text-gemini-subtext">Desactivada</strong>`;
+            }
+            const autoTtsIcon = document.getElementById('auto-tts-icon');
+            const autoTtsBtn = document.getElementById('toggle-auto-tts');
+            if (autoTtsIcon && autoTtsBtn) {
+                if (appSettings.autoSpeak) {
+                    autoTtsIcon.className = 'fa-solid fa-volume-high text-sm text-blue-400';
+                    autoTtsBtn.title = 'Lectura automática en voz alta (ON)';
+                } else {
+                    autoTtsIcon.className = 'fa-solid fa-volume-xmark text-sm';
+                    autoTtsBtn.title = 'Lectura automática en voz alta (OFF)';
+                }
+            }
+        }
+
+        // --- Multi-Chat Session Management ---
+        function getCurrentSession() {
+            return sessions.find(s => s.id === currentSessionId) || sessions[0];
+        }
+
+        function renderSessionsList(filter = '') {
+            const filtered = sessions.filter(s => s.title.toLowerCase().includes(filter.toLowerCase()));
+            chatsCounterBadge.textContent = sessions.length;
+            recentChatsList.innerHTML = filtered.map(session => {
+                const isActive = session.id === currentSessionId;
+                return `
+                    <div class="group flex items-center justify-between px-3 py-2 rounded-full text-sm transition-colors cursor-pointer ${isActive ? 'bg-gemini-hover text-gemini-text font-medium' : 'hover:bg-gemini-hover/60 text-gemini-subtext'}" onclick="switchSession('${session.id}')">
+                        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                            <i class="fa-regular fa-message text-xs ${isActive ? 'text-blue-400' : ''}"></i>
+                            <span class="truncate">${escapeHtml(session.title)}</span>
+                        </div>
+                        ${sessions.length > 1 ? `
+                            <button type="button" onclick="deleteSession(event, '${session.id}')" class="opacity-0 group-hover:opacity-100 hover:text-red-400 px-1.5 transition-opacity" title="Eliminar chat">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.switchSession = function(sessionId) {
+            currentSessionId = sessionId;
+            renderSessionsList(searchChatsInput.value);
+            renderCurrentSessionMessages();
+            closeMobileSidebar();
+        };
+
+        window.deleteSession = function(e, sessionId) {
+            e.stopPropagation();
+            if (sessions.length <= 1) return;
+            sessions = sessions.filter(s => s.id !== sessionId);
+            if (currentSessionId === sessionId) {
+                currentSessionId = sessions[0].id;
+            }
+            renderSessionsList(searchChatsInput.value);
+            renderCurrentSessionMessages();
+            syncMemoryToCloud();
+        };
+
+        function createNewSession() {
+            const newSess = {
+                id: 'chat-' + Date.now(),
+                title: 'Nueva conversación',
+                messages: []
+            };
+            sessions.unshift(newSess);
+            currentSessionId = newSess.id;
+            attachedFiles = [];
+            renderFilePreviews();
+            setToolMode(null);
+            renderSessionsList(searchChatsInput.value);
+            renderCurrentSessionMessages();
+            closeMobileSidebar();
+            syncMemoryToCloud();
+        }
+
+        function renderCurrentSessionMessages() {
+            const sess = getCurrentSession();
+            chatFeed.innerHTML = '';
+            if (!sess || sess.messages.length === 0) {
+                chatFeed.classList.add('hidden');
+                welcomeScreen.classList.remove('hidden');
+                return;
+            }
+            welcomeScreen.classList.add('hidden');
+            chatFeed.classList.remove('hidden');
+            sess.messages.forEach(msg => {
+                if (msg.role === 'user') {
+                    renderUserMessageDOM(msg.text, msg.files || []);
+                } else {
+                    renderAIMessageDOM(msg.text, msg.isDumb || false, false);
+                }
+            });
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        searchChatsInput.addEventListener('input', (e) => {
+            renderSessionsList(e.target.value);
+        });
+
+        // --- Sidebar Navigation & Shortcuts ---
+        function openMobileSidebar() {
+            sidebar.classList.remove('hidden');
+            sidebar.classList.add('flex');
+            sidebarBackdrop.classList.remove('hidden');
+        }
+
+        function closeMobileSidebar() {
+            sidebar.classList.add('hidden');
+            sidebar.classList.remove('flex');
+            sidebarBackdrop.classList.add('hidden');
+        }
+
+        document.getElementById('toggle-sidebar-mobile').addEventListener('click', openMobileSidebar);
+        document.getElementById('close-sidebar-mobile').addEventListener('click', closeMobileSidebar);
+        sidebarBackdrop.addEventListener('click', closeMobileSidebar);
+
+        document.getElementById('toggle-sidebar').addEventListener('click', () => {
+            sidebar.classList.toggle('md:w-[280px]');
+            sidebar.classList.toggle('md:w-[76px]');
+        });
+
+        document.getElementById('new-chat-btn').addEventListener('click', createNewSession);
+
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                createNewSession();
+                userInput.focus();
+            }
+        });
+
+        // --- Header Quick Actions ---
+        document.getElementById('toggle-auto-tts').addEventListener('click', () => {
+            appSettings.autoSpeak = !appSettings.autoSpeak;
+            if (!appSettings.autoSpeak && 'speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            saveSettings();
+        });
+
+        document.getElementById('quick-theme-btn').addEventListener('click', () => {
+            const themes = ['dark', 'midnight', 'amoled', 'light'];
+            const nextIdx = (themes.indexOf(appSettings.theme) + 1) % themes.length;
+            appSettings.theme = themes[nextIdx];
+            saveSettings();
+        });
+
+        document.getElementById('user-profile-btn').addEventListener('click', () => {
+            openAdvancedSettingsModal('perfil');
+        });
+
+        document.getElementById('brand-header-btn').addEventListener('click', () => {
+            openModal('<i class="fa-solid fa-microchip text-blue-400"></i> Estado del Núcleo 个噢个噢高哦', `
+                <div class="space-y-3 text-xs">
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="bg-gemini-bg p-3 rounded-xl border border-gemini-hover">
+                            <p class="text-gemini-subtext">Motor IA</p>
+                            <p class="text-gemini-text font-semibold mt-0.5">${modelSwitcher.options[modelSwitcher.selectedIndex].text}</p>
+                        </div>
+                        <div class="bg-gemini-bg p-3 rounded-xl border border-gemini-hover">
+                            <p class="text-gemini-subtext">Nivel de Cuenta</p>
+                            <p class="text-gemini-text font-semibold mt-0.5">${isPro ? 'Pro Advanced ⚡' : 'Estándar'}</p>
+                        </div>
+                        <div class="bg-gemini-bg p-3 rounded-xl border border-gemini-hover">
+                            <p class="text-gemini-subtext">Temperatura</p>
+                            <p class="text-gemini-text font-semibold mt-0.5">${appSettings.temperature}</p>
+                        </div>
+                        <div class="bg-gemini-bg p-3 rounded-xl border border-gemini-hover">
+                            <p class="text-gemini-subtext">Chats Activos</p>
+                            <p class="text-gemini-text font-semibold mt-0.5">${sessions.length}</p>
+                        </div>
+                    </div>
+                </div>
+            `);
+        });
+
+        // --- Modal Functions ---
+        function openModal(titleHtml, bodyHtml) {
+            modalTitle.innerHTML = titleHtml;
+            modalBody.innerHTML = bodyHtml;
+            appModal.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                appModal.classList.remove('opacity-0');
+            });
+        }
+
+        function closeModal() {
+            appModal.classList.add('opacity-0');
+            setTimeout(() => {
+                appModal.classList.add('hidden');
+            }, 200);
+        }
+
+        document.getElementById('close-modal').addEventListener('click', closeModal);
+        appModal.addEventListener('click', (e) => {
+            if (e.target === appModal) closeModal();
+        });
+
+        // --- Prompts Gallery Modal ---
+        document.getElementById('btn-prompts-gallery').addEventListener('click', () => {
+            closeMobileSidebar();
+            const cardsHtml = PROMPT_TEMPLATES.map((item, index) => `
+                <button type="button" onclick="usePromptTemplate(${index})" class="w-full text-left bg-gemini-bg hover:bg-gemini-hover border border-gemini-hover rounded-xl p-3 transition-colors flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-gemini-surface flex items-center justify-center shrink-0 mt-0.5">
+                        <i class="fa-solid ${item.icon} ${item.color}"></i>
+                    </div>
+                    <div>
+                        <p class="text-gemini-text font-medium text-xs">${escapeHtml(item.title)}</p>
+                        <p class="text-gemini-subtext text-[11px] line-clamp-2 mt-0.5">${escapeHtml(item.prompt)}</p>
+                    </div>
+                </button>
+            `).join('');
+
+            openModal('<i class="fa-solid fa-wand-magic-sparkles text-purple-400"></i> Galería de Prompts Rápidos', `
+                <p class="text-xs text-gemini-subtext mb-2">Selecciona una plantilla para insertarla directamente en el chat:</p>
+                <div class="space-y-2">${cardsHtml}</div>
+            `);
+        });
+
+        window.usePromptTemplate = function(idx) {
+            const tpl = PROMPT_TEMPLATES[idx];
+            if (!tpl) return;
+            closeModal();
+            userInput.value = tpl.prompt;
+            autoResizeTextarea();
+            userInput.focus();
+        };
+
+        // --- Export Chat ---
+        document.getElementById('btn-export-chat').addEventListener('click', () => {
+            closeMobileSidebar();
+            const sess = getCurrentSession();
+            if (!sess || sess.messages.length === 0) {
+                openModal('<i class="fa-solid fa-download text-emerald-400"></i> Exportar Chat', `
+                    <p class="text-xs">No hay mensajes en la conversación actual para exportar.</p>
+                `);
+                return;
+            }
+            const mdContent = `# ${sess.title}\n\n` + sess.messages.map(m =>
+                `### ${m.role === 'user' ? appSettings.userName : '个噢个噢高哦'}\n${m.text}\n`
+            ).join('\n---\n\n');
+
+            const blob = new Blob([mdContent], { type: 'text/markdown;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${sess.title.replace(/[^a-z0-9]/gi, '_').toLowerCase() || 'chat'}.md`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        });
+
+        // --- Help Modal ---
+        document.getElementById('btn-ayuda').addEventListener('click', () => {
+            closeMobileSidebar();
+            openModal('<i class="fa-regular fa-circle-question text-blue-400"></i> Ayuda y Funciones', `
+                <div class="space-y-3 text-xs leading-relaxed">
+                    <div class="bg-gemini-bg p-3 rounded-xl border border-gemini-hover">
+                        <p class="font-semibold text-gemini-text mb-1"><i class="fa-solid fa-crown text-purple-400 mr-1"></i> Modo Pro Multi-Archivo</p>
+                        <p>Escribe el código secreto en el chat para eliminar el límite de 5 mensajes y habilitar la generación simultánea de múltiples archivos.</p>
+                    </div>
+                    <div class="bg-gemini-bg p-3 rounded-xl border border-gemini-hover">
+                        <p class="font-semibold text-gemini-text mb-1"><i class="fa-solid fa-microphone text-emerald-400 mr-1"></i> Voz y Lectura</p>
+                        <p>Usa el micrófono en la barra inferior para dictar mensajes por voz, o activa el altavoz superior para escuchar las respuestas automáticamente.</p>
+                    </div>
+                    <div class="bg-gemini-bg p-3 rounded-xl border border-gemini-hover">
+                        <p class="font-semibold text-gemini-text mb-1"><i class="fa-solid fa-keyboard text-amber-400 mr-1"></i> Atajos de Teclado</p>
+                        <p><code class="text-blue-300">Ctrl + K</code> crea un chat nuevo al instante. <code class="text-blue-300">Shift + Enter</code> añade un salto de línea.</p>
+                    </div>
+                </div>
+            `);
+        });
+
+        // --- Activity & Stats Modal ---
+        document.getElementById('btn-actividad').addEventListener('click', () => {
+            closeMobileSidebar();
+            const totalMsgs = sessions.reduce((acc, s) => acc + s.messages.length, 0);
+            const itemsHtml = activityLog.length === 0
+                ? '<p class="text-xs italic text-gemini-subtext">Aún no hay actividad registrada en esta sesión.</p>'
+                : activityLog.map(item => `
+                    <div class="bg-gemini-bg p-2.5 rounded-xl border border-gemini-hover text-xs flex justify-between items-center">
+                        <span class="truncate max-w-[75%] text-gemini-text">${escapeHtml(item.text)}</span>
+                        <span class="text-[10px] text-gemini-subtext">${item.time}</span>
+                    </div>
+                `).join('');
+
+            openModal('<i class="fa-solid fa-clock-rotate-left text-amber-400"></i> Actividad y Estadísticas', `
+                <div class="grid grid-cols-3 gap-2 text-center text-xs mb-3">
+                    <div class="bg-gemini-bg p-2.5 rounded-xl border border-gemini-hover">
+                        <p class="text-lg font-bold text-gemini-text">${sessions.length}</p>
+                        <p class="text-[10px] text-gemini-subtext">Chats</p>
+                    </div>
+                    <div class="bg-gemini-bg p-2.5 rounded-xl border border-gemini-hover">
+                        <p class="text-lg font-bold text-gemini-text">${totalMsgs}</p>
+                        <p class="text-[10px] text-gemini-subtext">Mensajes totales</p>
+                    </div>
+                    <div class="bg-gemini-bg p-2.5 rounded-xl border border-gemini-hover">
+                        <p class="text-lg font-bold text-blue-400">${isPro ? '∞' : `${messageCount}/5`}</p>
+                        <p class="text-[10px] text-gemini-subtext">Cuota usada</p>
+                    </div>
+                </div>
+                <div class="space-y-2 max-h-48 overflow-y-auto pr-1">
+                    ${itemsHtml}
+                </div>
+            `);
+        });
+
+        // --- Advanced Settings Modal ---
+        function openAdvancedSettingsModal(focusTab = 'general') {
+            closeMobileSidebar();
+            openModal('<i class="fa-solid fa-sliders text-pink-400"></i> Ajustes Avanzados', `
+                <div class="space-y-4 text-xs">
+                    <!-- Apariencia y Tema -->
+                    <div class="bg-gemini-bg p-3.5 rounded-xl border border-gemini-hover space-y-2">
+                        <label class="font-semibold text-gemini-text block">Tema Visual</label>
+                        <div class="grid grid-cols-4 gap-2">
+                            <button type="button" onclick="setThemeSetting('dark')" class="py-2 px-2 rounded-lg border text-center transition-all ${appSettings.theme === 'dark' ? 'border-blue-500 bg-blue-500/20 text-white font-semibold' : 'border-gemini-hover text-gemini-subtext'}">Oscuro</button>
+                            <button type="button" onclick="setThemeSetting('midnight')" class="py-2 px-2 rounded-lg border text-center transition-all ${appSettings.theme === 'midnight' ? 'border-blue-500 bg-blue-500/20 text-white font-semibold' : 'border-gemini-hover text-gemini-subtext'}">Noche</button>
+                            <button type="button" onclick="setThemeSetting('amoled')" class="py-2 px-2 rounded-lg border text-center transition-all ${appSettings.theme === 'amoled' ? 'border-blue-500 bg-blue-500/20 text-white font-semibold' : 'border-gemini-hover text-gemini-subtext'}">AMOLED</button>
+                            <button type="button" onclick="setThemeSetting('light')" class="py-2 px-2 rounded-lg border text-center transition-all ${appSettings.theme === 'light' ? 'border-blue-500 bg-blue-500/20 text-blue-600 font-semibold' : 'border-gemini-hover text-gemini-subtext'}">Claro</button>
+                        </div>
+                    </div>
+
+                    <!-- Perfil y Personalidad -->
+                    <div class="bg-gemini-bg p-3.5 rounded-xl border border-gemini-hover space-y-3">
+                        <div>
+                            <label class="font-semibold text-gemini-text block mb-1">Tu Nombre</label>
+                            <input type="text" id="setting-username" value="${escapeHtml(appSettings.userName)}" class="w-full bg-gemini-surface border border-gemini-hover rounded-lg px-3 py-1.5 text-gemini-text focus:outline-none focus:border-blue-500">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="font-semibold text-gemini-text block mb-1">Personalidad IA</label>
+                                <select id="setting-persona" class="w-full bg-gemini-surface border border-gemini-hover rounded-lg px-2.5 py-1.5 text-gemini-text focus:outline-none focus:border-blue-500">
+                                    <option value="balanced" ${appSettings.persona === 'balanced' ? 'selected' : ''}>Equilibrada</option>
+                                    <option value="professional" ${appSettings.persona === 'professional' ? 'selected' : ''}>Profesional</option>
+                                    <option value="teacher" ${appSettings.persona === 'teacher' ? 'selected' : ''}>Profesor Paciente</option>
+                                    <option value="sarcastic" ${appSettings.persona === 'sarcastic' ? 'selected' : ''}>Sarcástica</option>
+                                    <option value="pirate" ${appSettings.persona === 'pirate' ? 'selected' : ''}>Pirata 🏴‍☠️</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="font-semibold text-gemini-text block mb-1">Longitud de Respuesta</label>
+                                <select id="setting-length" class="w-full bg-gemini-surface border border-gemini-hover rounded-lg px-2.5 py-1.5 text-gemini-text focus:outline-none focus:border-blue-500">
+                                    <option value="concise" ${appSettings.responseLength === 'concise' ? 'selected' : ''}>Corta y directa</option>
+                                    <option value="normal" ${appSettings.responseLength === 'normal' ? 'selected' : ''}>Normal</option>
+                                    <option value="detailed" ${appSettings.responseLength === 'detailed' ? 'selected' : ''}>Muy detallada</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <label class="font-semibold text-gemini-text">Creatividad (Temperatura)</label>
+                                <span id="temp-val-label" class="text-blue-400 font-mono font-bold">${appSettings.temperature}</span>
+                            </div>
+                            <input type="range" id="setting-temp" min="0" max="1.5" step="0.1" value="${appSettings.temperature}" class="w-full accent-blue-500 cursor-pointer">
+                        </div>
+                        <div>
+                            <label class="font-semibold text-gemini-text block mb-1">Instrucciones Personalizadas del Sistema</label>
+                            <textarea id="setting-custom-sys" rows="2" placeholder="Ej: Respóndeme siempre con ejemplos de programación o en tono motivador..." class="w-full bg-gemini-surface border border-gemini-hover rounded-lg p-2 text-gemini-text focus:outline-none focus:border-blue-500 resize-none">${escapeHtml(appSettings.customInstruction)}</textarea>
+                        </div>
+                    </div>
+
+                    <!-- Memoria de Chat -->
+                    <div class="bg-gemini-bg p-3.5 rounded-xl border border-gemini-hover space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <label class="font-semibold text-gemini-text block"><i class="fa-solid fa-brain text-purple-400 mr-1"></i> Memoria Contextual de Chat</label>
+                                <span class="text-[11px] text-gemini-subtext">Recuerda mensajes anteriores en la conversación y los guarda en tu cuenta</span>
+                            </div>
+                            <input type="checkbox" id="setting-memory-enabled" ${appSettings.chatMemoryEnabled ? 'checked' : ''} class="w-4 h-4 accent-purple-500 cursor-pointer">
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <label class="font-semibold text-gemini-text">Ventana de recuerdos (mensajes)</label>
+                                <span id="mem-window-label" class="text-purple-400 font-mono font-bold">${appSettings.memoryWindow}</span>
+                            </div>
+                            <input type="range" id="setting-memory-window" min="4" max="50" step="2" value="${appSettings.memoryWindow}" class="w-full accent-purple-500 cursor-pointer">
+                        </div>
+                    </div>
+
+                    <!-- Estado de API Secret -->
+                    <div class="bg-gemini-bg p-3 rounded-xl border border-gemini-hover flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+                            <span class="text-gemini-text">Secret <code class="text-blue-300">GEMINI_API_KEY</code></span>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-semibold">Conectada</span>
+                    </div>
+
+                    <div class="flex gap-2 pt-1">
+                        <button type="button" id="save-all-settings-btn" class="flex-1 bg-blue-600 hover:bg-blue-500 text-white font-semibold py-2.5 rounded-xl transition-colors">
+                            Guardar Ajustes
+                        </button>
+                        <button type="button" id="reset-session-btn" class="px-4 bg-gemini-bg hover:bg-red-500/20 hover:text-red-300 border border-gemini-hover rounded-xl text-gemini-subtext transition-colors" title="Borrar todos los chats">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                </div>
+            `);
+
+            const tempSlider = document.getElementById('setting-temp');
+            const tempLabel = document.getElementById('temp-val-label');
+            tempSlider.addEventListener('input', () => {
+                tempLabel.textContent = tempSlider.value;
+            });
+
+            const memSlider = document.getElementById('setting-memory-window');
+            const memLabel = document.getElementById('mem-window-label');
+            memSlider.addEventListener('input', () => {
+                memLabel.textContent = memSlider.value;
+            });
+
+            document.getElementById('save-all-settings-btn').addEventListener('click', () => {
+                appSettings.userName = document.getElementById('setting-username').value.trim() || 'Usuario';
+                appSettings.persona = document.getElementById('setting-persona').value;
+                appSettings.responseLength = document.getElementById('setting-length').value;
+                appSettings.temperature = parseFloat(tempSlider.value);
+                appSettings.customInstruction = document.getElementById('setting-custom-sys').value.trim();
+                appSettings.chatMemoryEnabled = document.getElementById('setting-memory-enabled').checked;
+                appSettings.memoryWindow = parseInt(memSlider.value, 10) || 20;
+                saveSettings();
+                closeModal();
+            });
+
+            document.getElementById('reset-session-btn').addEventListener('click', () => {
+                sessions = [{ id: 'chat-' + Date.now(), title: 'Asistente Virtual', messages: [] }];
+                currentSessionId = sessions[0].id;
+                activityLog = [];
+                attachedFiles = [];
+                renderFilePreviews();
+                renderSessionsList();
+                renderCurrentSessionMessages();
+                syncMemoryToCloud();
+                closeModal();
+            });
+        }
+
+        window.setThemeSetting = function(themeName) {
+            appSettings.theme = themeName;
+            saveSettings();
+            openAdvancedSettingsModal();
+        };
+
+        document.getElementById('btn-config').addEventListener('click', () => openAdvancedSettingsModal());
+
+        // --- Plus Menu & Tool Modes ---
+        function togglePlusMenu(forceState) {
+            const isHidden = plusMenu.classList.contains('hidden');
+            const shouldShow = typeof forceState === 'boolean' ? forceState : isHidden;
+            if (shouldShow) {
+                plusMenu.classList.remove('hidden');
+                plusIcon.classList.add('rotate-45');
+            } else {
+                plusMenu.classList.add('hidden');
+                plusIcon.classList.remove('rotate-45');
+            }
+        }
+
+        btnUpload.addEventListener('click', (e) => {
+            e.stopPropagation();
+            togglePlusMenu();
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!plusMenu.contains(e.target) && !btnUpload.contains(e.target)) {
+                togglePlusMenu(false);
+            }
+        });
+
+        menuUploadFiles.addEventListener('click', () => {
+            togglePlusMenu(false);
+            fileUploadInput.click();
+        });
+
+        menuTakePhoto.addEventListener('click', () => {
+            togglePlusMenu(false);
+            cameraUploadInput.click();
+        });
+
+        menuGoDumb.addEventListener('click', () => {
+            isManualDumb = !isManualDumb;
+            if (isManualDumb) {
+                dumbStatusPill.textContent = "ON";
+                dumbStatusPill.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-yellow-500/20 text-yellow-300 border border-yellow-500/40";
+            } else {
+                dumbStatusPill.textContent = "OFF";
+                dumbStatusPill.className = "text-[10px] font-semibold px-2 py-0.5 rounded-full bg-gemini-bg text-gemini-subtext";
+            }
+            togglePlusMenu(false);
+        });
+
+        function setToolMode(mode) {
+            activeToolMode = mode;
+            if (!mode) {
+                activeModeContainer.classList.add('hidden');
+                return;
+            }
+            activeModeContainer.classList.remove('hidden');
+            const modeConfig = {
+                code: { icon: 'fa-solid fa-code text-purple-400', text: 'Crear con código' },
+                math: { icon: 'fa-solid fa-square-root-variable text-pink-400', text: 'Ayuda de Matemáticas' },
+                tools: { icon: 'fa-solid fa-toolbox text-orange-400', text: 'Guía de herramientas' },
+                translator: { icon: 'fa-solid fa-language text-cyan-400', text: 'Traductor Políglota' },
+                writer: { icon: 'fa-solid fa-feather-pointed text-rose-400', text: 'Escritor Creativo' },
+                tutor: { icon: 'fa-solid fa-graduation-cap text-indigo-400', text: 'Tutor Socrático' }
+            };
+            const cfg = modeConfig[mode];
+            if (cfg) {
+                activeModeIcon.className = cfg.icon;
+                activeModeText.textContent = cfg.text;
+            }
+        }
+
+        document.querySelectorAll('.mode-option-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                setToolMode(btn.getAttribute('data-mode'));
+                togglePlusMenu(false);
+                userInput.focus();
+            });
+        });
+
+        clearModeBtn.addEventListener('click', () => setToolMode(null));
+
+        // --- Voice Dictation (Speech Recognition) ---
+        const micBtn = document.getElementById('mic-btn');
+        const micIcon = document.getElementById('mic-icon');
+        let recognition = null;
+        let isRecording = false;
+
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.lang = 'es-ES';
+            recognition.interimResults = false;
+
+            recognition.onstart = () => {
+                isRecording = true;
+                micIcon.className = 'fa-solid fa-microphone-lines text-red-400 animate-pulse';
+            };
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                userInput.value = (userInput.value ? userInput.value + ' ' : '') + transcript;
+                autoResizeTextarea();
+                updateCharCounter();
+            };
+            recognition.onerror = () => {
+                isRecording = false;
+                micIcon.className = 'fa-solid fa-microphone text-base';
+            };
+            recognition.onend = () => {
+                isRecording = false;
+                micIcon.className = 'fa-solid fa-microphone text-base';
+            };
+        }
+
+        micBtn.addEventListener('click', () => {
+            if (!recognition) {
+                openModal('<i class="fa-solid fa-microphone-slash text-red-400"></i> Dictado no disponible', `
+                    <p class="text-xs">Tu navegador actual no soporta reconocimiento de voz nativo.</p>
+                `);
+                return;
+            }
+            if (isRecording) {
+                recognition.stop();
+            } else {
+                recognition.start();
+            }
+        });
+
+        // --- Text-to-Speech (TTS) ---
+        window.speakText = function(encodedText) {
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const text = decodeURIComponent(encodedText).replace(/```[\s\S]*?```/g, 'Bloque de código.');
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'es-ES';
+            window.speechSynthesis.speak(utterance);
+        };
+
+        // --- File & Camera Handling ---
+        function handleFilesSelected(files) {
+            Array.from(files).forEach(file => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const base64Data = e.target.result.split(',')[1];
+                    attachedFiles.push({
+                        name: file.name,
+                        mimeType: file.type || 'application/octet-stream',
+                        dataUrl: e.target.result,
+                        base64: base64Data,
+                        isImage: file.type.startsWith('image/')
+                    });
+                    renderFilePreviews();
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        fileUploadInput.addEventListener('change', (e) => {
+            handleFilesSelected(e.target.files);
+            e.target.value = '';
+        });
+
+        cameraUploadInput.addEventListener('change', (e) => {
+            handleFilesSelected(e.target.files);
+            e.target.value = '';
+        });
+
+        function renderFilePreviews() {
+            if (attachedFiles.length === 0) {
+                filePreviewContainer.classList.add('hidden');
+                filePreviewContainer.innerHTML = '';
+                return;
+            }
+            filePreviewContainer.classList.remove('hidden');
+            filePreviewContainer.innerHTML = attachedFiles.map((file, idx) => `
+                <div class="relative group bg-gemini-surface border border-gemini-hover rounded-xl p-1.5 flex items-center gap-2 pr-7">
+                    ${file.isImage
+                        ? `<img src="${file.dataUrl}" alt="${escapeHtml(file.name)}" class="w-10 h-10 object-cover rounded-lg">`
+                        : `<div class="w-10 h-10 rounded-lg bg-gemini-bg flex items-center justify-center text-blue-400"><i class="fa-solid fa-file"></i></div>`
+                    }
+                    <span class="text-xs text-gemini-text max-w-[120px] truncate">${escapeHtml(file.name)}</span>
+                    <button type="button" onclick="removeAttachedFile(${idx})" class="absolute right-1.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-gemini-bg hover:bg-red-500/80 text-gemini-subtext hover:text-white flex items-center justify-center text-[10px] transition-colors">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        window.removeAttachedFile = function(idx) {
+            attachedFiles.splice(idx, 1);
+            renderFilePreviews();
+        };
+
+        // --- Suggestion Cards & Textarea Auto-Resize ---
+        document.querySelectorAll('.suggestion-card').forEach(card => {
+            card.addEventListener('click', () => {
+                const promptText = card.querySelector('span').textContent;
+                userInput.value = promptText;
+                autoResizeTextarea();
+                updateCharCounter();
+                chatForm.dispatchEvent(new Event('submit'));
+            });
+        });
+
+        function autoResizeTextarea() {
+            userInput.style.height = '64px';
+            userInput.style.height = Math.min(userInput.scrollHeight, 200) + 'px';
+        }
+
+        function updateCharCounter() {
+            charCounter.textContent = `${userInput.value.length} caracteres`;
+        }
+
+        userInput.addEventListener('input', () => {
+            autoResizeTextarea();
+            updateCharCounter();
+        });
+
+        userInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                chatForm.dispatchEvent(new Event('submit'));
+            }
+        });
+
+        // --- Markdown & HTML Rendering Helpers ---
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function formatMessageContent(rawText) {
+            const parts = rawText.split(/(```[\s\S]*?```)/g);
+            return parts.map(part => {
+                if (part.startsWith('```') && part.endsWith('```')) {
+                    const firstNewline = part.indexOf('\n');
+                    let lang = 'código';
+                    let codeBody = '';
+                    if (firstNewline !== -1) {
+                        lang = part.slice(3, firstNewline).trim() || 'código';
+                        codeBody = part.slice(firstNewline + 1, -3);
+                    } else {
+                        codeBody = part.slice(3, -3);
+                    }
+                    const escapedCode = escapeHtml(codeBody);
+                    return `
+                        <div class="my-3 rounded-xl overflow-hidden border border-gemini-hover bg-[#18191a]">
+                            <div class="flex items-center justify-between px-3 py-1.5 bg-gemini-surface border-b border-gemini-hover text-xs text-gemini-subtext">
+                                <span class="font-mono">${escapeHtml(lang)}</span>
+                                <button type="button" onclick="copyCodeBlock(this)" class="hover:text-gemini-text flex items-center gap-1.5 transition-colors">
+                                    <i class="fa-regular fa-copy"></i> <span>Copiar</span>
+                                </button>
+                            </div>
+                            <pre class="!m-0 !border-0 !rounded-none !bg-transparent p-3 overflow-x-auto"><code>${escapedCode}</code></pre>
+                        </div>
+                    `;
+                } else {
+                    let safe = escapeHtml(part);
+                    safe = safe.replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold">$1</strong>');
+                    safe = safe.replace(/\*(.*?)\*/g, '<em class="italic">$1</em>');
+                    safe = safe.replace(/`([^`]+)`/g, '<code class="bg-gemini-surface px-1.5 py-0.5 rounded text-blue-400 text-xs">$1</code>');
+                    return safe.split(/\n{2,}/).map(p => {
+                        const lines = p.trim().replace(/\n/g, '<br>');
+                        return lines ? `<p>${lines}</p>` : '';
+                    }).join('');
+                }
+            }).join('');
+        }
+
+        window.copyCodeBlock = function(btn) {
+            const codeEl = btn.closest('div').parentElement.querySelector('code');
+            if (!codeEl) return;
+            copyToClipboardHelper(codeEl.textContent, () => {
+                const span = btn.querySelector('span');
+                const orig = span.textContent;
+                span.textContent = '¡Copiado!';
+                setTimeout(() => { span.textContent = orig; }, 1500);
+            });
+        };
+
+        window.copyFullResponse = function(encodedText, btn) {
+            const text = decodeURIComponent(encodedText);
+            copyToClipboardHelper(text, () => {
+                const icon = btn.querySelector('i');
+                icon.className = 'fa-solid fa-check text-emerald-400 text-xs';
+                setTimeout(() => { icon.className = 'fa-regular fa-copy text-xs'; }, 1500);
+            });
+        };
+
+        function copyToClipboardHelper(text, onSuccess) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                if (onSuccess) onSuccess();
+            } catch (err) {
+                console.error('Error al copiar:', err);
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function renderUserMessageDOM(text, files) {
+            welcomeScreen.classList.add('hidden');
+            chatFeed.classList.remove('hidden');
+
+            const filesHtml = files.length > 0
+                ? `<div class="flex flex-wrap gap-2 mb-2 justify-end">
+                    ${files.map(f => (f.isImage && f.dataUrl)
+                        ? `<img src="${f.dataUrl}" class="max-h-40 rounded-xl border border-gemini-hover object-cover">`
+                        : `<div class="bg-gemini-bg border border-gemini-hover px-3 py-1.5 rounded-xl text-xs flex items-center gap-2"><i class="fa-solid fa-file text-blue-400"></i>${escapeHtml(f.name)}</div>`
+                    ).join('')}
+                   </div>`
+                : '';
+
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'flex flex-col items-end';
+            msgDiv.innerHTML = `
+                ${filesHtml}
+                <div class="bg-gemini-surface text-gemini-text px-5 py-3.5 rounded-3xl rounded-tr-sm max-w-[85%] text-[15px] leading-relaxed border border-gemini-hover/40 shadow-xs">
+                    ${escapeHtml(text).replace(/\n/g, '<br>')}
+                </div>
+            `;
+            chatFeed.appendChild(msgDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function appendLoadingIndicator() {
+            const loaderDiv = document.createElement('div');
+            loaderDiv.id = 'ai-loading-indicator';
+            loaderDiv.className = 'flex items-start gap-3.5';
+            loaderDiv.innerHTML = `
+                <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-blue-500 to-purple-500 flex items-center justify-center shrink-0 mt-1 shadow-md">
+                    <i class="fa-solid fa-sparkles text-white text-xs"></i>
+                </div>
+                <div class="bg-gemini-surface/60 px-4 py-3.5 rounded-2xl flex items-center gap-1.5 border border-gemini-hover/40">
+                    <span class="w-2 h-2 rounded-full bg-blue-400 typing-dot"></span>
+                    <span class="w-2 h-2 rounded-full bg-purple-400 typing-dot"></span>
+                    <span class="w-2 h-2 rounded-full bg-pink-400 typing-dot"></span>
+                </div>
+            `;
+            chatFeed.appendChild(loaderDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function removeLoadingIndicator() {
+            const el = document.getElementById('ai-loading-indicator');
+            if (el) el.remove();
+        }
+
+        function renderAIMessageDOM(markdownText, isDumb = false, allowAutoSpeak = true) {
+            removeLoadingIndicator();
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'flex items-start gap-3.5 group';
+            
+            const avatarBg = isDumb
+                ? 'bg-yellow-500/20 border border-yellow-500/40 text-yellow-400'
+                : 'bg-gradient-to-tr from-blue-500 to-purple-500 text-white';
+            const avatarIcon = isDumb ? 'fa-face-dizzy' : 'fa-sparkles';
+            const encoded = encodeURIComponent(markdownText);
+
+            msgDiv.innerHTML = `
+                <div class="w-8 h-8 rounded-full ${avatarBg} flex items-center justify-center shrink-0 mt-1 shadow-md">
+                    <i class="fa-solid ${avatarIcon} text-xs"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="markdown-body text-[15px] text-gemini-text pt-1">
+                        ${formatMessageContent(markdownText)}
+                    </div>
+                    <div class="flex items-center gap-1 mt-2 opacity-70 group-hover:opacity-100 transition-opacity">
+                        <button type="button" onclick="speakText('${encoded}')" class="w-7 h-7 rounded-full hover:bg-gemini-hover flex items-center justify-center text-gemini-subtext hover:text-gemini-text transition-colors" title="Escuchar en voz alta">
+                            <i class="fa-solid fa-volume-high text-xs"></i>
+                        </button>
+                        <button type="button" onclick="copyFullResponse('${encoded}', this)" class="w-7 h-7 rounded-full hover:bg-gemini-hover flex items-center justify-center text-gemini-subtext hover:text-gemini-text transition-colors" title="Copiar respuesta">
+                            <i class="fa-regular fa-copy text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            chatFeed.appendChild(msgDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+
+            if (allowAutoSpeak && appSettings.autoSpeak) {
+                window.speakText(encoded);
+            }
+        }
+
+        // --- Pro Unlock & Counter UI ---
+        function activateProMode(shouldSync = true) {
+            isPro = true;
+            isManualDumb = false;
+            dumbStatusPill.textContent = "OFF";
+            dumbStatusPill.className = "text-[10px] font-semibold px-2 py-0.5 rounded-full bg-gemini-bg text-gemini-subtext";
+            
+            proBadge.classList.remove('hidden');
+            proModelOpt.disabled = false;
+            proModelOpt.textContent = "Pro Multi-App (Desbloqueado ⚡)";
+            modelSwitcher.value = "pro";
+
+            statusText.innerHTML = `<span class="text-purple-400 font-semibold"><i class="fa-solid fa-crown mr-1"></i> Modo Pro Activado</span>: Mensajes ilimitados y creación multi-archivo desbloqueada.`;
+            if (shouldSync) syncMemoryToCloud();
+        }
+
+        function updateCounterUI() {
+            if (isPro) return;
+            msgCountSpan.textContent = Math.min(messageCount, MAX_MESSAGES);
+            if (messageCount >= MAX_MESSAGES) {
+                statusText.innerHTML = `<span class="text-yellow-400 font-semibold">⚠️ Límite alcanzado (5/5)</span>: La IA ahora es extremadamente tonta. Introduce el código PRO para restaurarla.`;
+            }
+        }
+
+        // --- Gemini API Call with Exponential Backoff & Multi-Turn Chat Memory ---
+        async function callGeminiAPI(promptText, files, sessionHistory = []) {
+            let systemPrompt = `Eres 个噢个噢高哦, un asistente inteligente, útil y conversacional. El usuario se llama ${appSettings.userName}. Responde en español de forma clara y natural. NO incluyas bloques de código a menos que el usuario pida explícitamente código, programación o una aplicación.`;
+
+            // Personalidad
+            const personaMap = {
+                professional: " Mantén un tono ejecutivo, formal, preciso y directo.",
+                sarcastic: " Usa un humor ingenioso y ligeramente sarcástico sin dejar de ser útil.",
+                pirate: " Habla como un capitán pirata carismático usando expresiones marineras de vez en cuando.",
+                teacher: " Actúa como un profesor paciente y didáctico, asegurándote de que cada concepto quede cristalino."
+            };
+            if (personaMap[appSettings.persona]) {
+                systemPrompt += personaMap[appSettings.persona];
+            }
+
+            // Longitud de respuesta
+            if (appSettings.responseLength === 'concise') {
+                systemPrompt += " Sé muy breve, directo y conciso en tus respuestas.";
+            } else if (appSettings.responseLength === 'detailed') {
+                systemPrompt += " Proporciona explicaciones exhaustivas, profundas y bien estructuradas.";
+            }
+
+            // Modelo Thinking
+            if (modelSwitcher.value === 'thinking') {
+                systemPrompt += " Analiza el problema paso a paso con profundo razonamiento lógico antes de dar tu conclusión.";
+            }
+
+            // Modo Pro Multi-App
+            if (isPro || modelSwitcher.value === 'pro') {
+                systemPrompt += " Tienes el Modo Pro Multi-Archivo activado: cuando el usuario te pida crear aplicaciones o proyectos, puedes estructurar y generar múltiples archivos simultáneamente de manera completa y organizada.";
+            }
+
+            // Modos del menú +
+            const toolModeInstructions = {
+                code: " El usuario ha activado el modo 'Crear con código'. Ayúdalo a diseñar, estructurar y escribir código limpio y funcional.",
+                math: " El usuario ha activado el modo 'Ayuda de Matemáticas'. Explica cada paso matemático con claridad y rigor.",
+                tools: " El usuario ha activado el modo 'Guía de herramientas'. Proporciona instrucciones prácticas sobre herramientas digitales y software.",
+                translator: " El usuario ha activado el modo 'Traductor Políglota'. Traduce con precisión respetando matices culturales y ofrece alternativas si es útil.",
+                writer: " El usuario ha activado el modo 'Escritor Creativo'. Usa un lenguaje evocador, rico y narrativo.",
+                tutor: " El usuario ha activado el modo 'Tutor Socrático'. Guía al usuario mediante preguntas reflexivas para que descubra la solución por sí mismo."
+            };
+            if (activeToolMode && toolModeInstructions[activeToolMode]) {
+                systemPrompt += toolModeInstructions[activeToolMode];
+            }
+
+            // Instrucción personalizada del usuario
+            if (appSettings.customInstruction) {
+                systemPrompt += ` Instrucción adicional del usuario: ${appSettings.customInstruction}`;
+            }
+
+            // Construir historial multi-turno (Memoria de Chat)
+            const contents = [];
+            if (appSettings.chatMemoryEnabled && sessionHistory.length > 0) {
+                systemPrompt += " Tienes acceso al historial previo de esta conversación; úsalo para recordar datos, nombres, preferencias y el contexto mencionado por el usuario.";
+                const recentHistory = sessionHistory.slice(-appSettings.memoryWindow);
+                recentHistory.forEach(msg => {
+                    if (msg.text && msg.text.trim()) {
+                        contents.push({
+                            role: msg.role === 'user' ? 'user' : 'model',
+                            parts: [{ text: msg.text }]
+                        });
+                    }
+                });
+            }
+
+            const currentParts = [];
+            if (promptText) {
+                currentParts.push({ text: promptText });
+            }
+            files.forEach(file => {
+                if (file.base64) {
+                    currentParts.push({
+                        inlineData: {
+                            mimeType: file.mimeType,
+                            data: file.base64
+                        }
+                    });
+                }
+            });
+
+            contents.push({ role: 'user', parts: currentParts });
+
+            const payload = {
+                contents: contents,
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                },
+                generationConfig: {
+                    temperature: appSettings.temperature
+                }
+            };
+
+            const apiKey = getEnvGeminiApiKey();
+            const modelsToTry = modelSwitcher.value === 'flash-lite'
+                ? ['gemini-2.5-flash-lite', 'gemini-3-flash-preview']
+                : ['gemini-3-flash-preview', 'gemini-2.5-flash'];
+            const delays = [1000, 2000, 4000, 8000, 16000];
+            let lastError = null;
+
+            for (const modelName of modelsToTry) {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+                for (let attempt = 0; attempt <= delays.length; attempt++) {
+                    try {
+                        const response = await fetch(url, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+
+                        const data = await response.json();
+
+                        if (!response.ok) {
+                            const errMsg = data?.error?.message || `HTTP ${response.status}`;
+                            const err = new Error(errMsg);
+                            err.status = response.status;
+                            throw err;
+                        }
+
+                        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                        if (!reply) {
+                            throw new Error("La respuesta de la API llegó vacía.");
+                        }
+                        return reply;
+                    } catch (error) {
+                        lastError = error;
+                        if (error.status === 404) {
+                            break;
+                        }
+                        if (error.status && error.status >= 400 && error.status < 500 && error.status !== 429) {
+                            throw error;
+                        }
+                        if (attempt === delays.length) {
+                            break;
+                        }
+                        await new Promise(res => setTimeout(res, delays[attempt]));
+                    }
+                }
+            }
+
+            throw lastError || new Error("No se pudo conectar con la API de Gemini.");
+        }
+
+        // --- Form Submit Handler ---
+        chatForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const text = userInput.value.trim();
+            const currentFiles = [...attachedFiles];
+
+            if (!text && currentFiles.length === 0) return;
+
+            // Reset input
+            userInput.value = '';
+            userInput.style.height = '64px';
+            updateCharCounter();
+            attachedFiles = [];
+            renderFilePreviews();
+            togglePlusMenu(false);
+
+            const sess = getCurrentSession();
+            if (sess.messages.length === 0 && text) {
+                sess.title = text.slice(0, 36);
+                renderSessionsList(searchChatsInput.value);
+            }
+
+            // Log activity
+            const now = new Date();
+            activityLog.unshift({
+                text: text || `[${currentFiles.length} archivo(s)]`,
+                time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            });
+
+            // Guardamos el historial previo antes de añadir el mensaje actual para enviarlo como memoria
+            const previousHistory = [...sess.messages];
+
+            const userMsgObj = { role: 'user', text: text || "Archivo adjunto", files: currentFiles };
+            sess.messages.push(userMsgObj);
+            renderUserMessageDOM(userMsgObj.text, currentFiles);
+
+            // 1. Check for Pro Unlock Code
+            if (text === UNLOCK_CODE) {
+                activateProMode();
+                const proMsg = "✅ **¡Código aceptado!** Has desbloqueado **个噢个噢高哦 Advanced (Pro)**.\n\n- Límite de 5 mensajes eliminado.\n- Creación de aplicaciones y múltiples archivos simultáneos desbloqueada.";
+                sess.messages.push({ role: 'model', text: proMsg, isDumb: false });
+                renderAIMessageDOM(proMsg, false);
+                syncMemoryToCloud();
+                return;
+            }
+
+            // 2. Check Dumb Mode (Manual toggle or >5 message limit when not Pro)
+            if (isManualDumb || (!isPro && messageCount >= MAX_MESSAGES)) {
+                appendLoadingIndicator();
+                setTimeout(() => {
+                    const randomDumb = DUMB_RESPONSES[Math.floor(Math.random() * DUMB_RESPONSES.length)];
+                    const hint = (!isPro && messageCount >= MAX_MESSAGES)
+                        ? `\n\n*(Límite de 5 mensajes alcanzado. Escribe \`${UNLOCK_CODE}\` para desbloquear el modo Pro)*`
+                        : "";
+                    const fullDumb = randomDumb + hint;
+                    sess.messages.push({ role: 'model', text: fullDumb, isDumb: true });
+                    renderAIMessageDOM(fullDumb, true);
+                    syncMemoryToCloud();
+                }, 500);
+                return;
+            }
+
+            // 3. Normal / Pro API Call
+            messageCount++;
+            updateCounterUI();
+
+            sendBtn.disabled = true;
+            appendLoadingIndicator();
+
+            try {
+                const aiResponse = await callGeminiAPI(text, currentFiles, previousHistory);
+                sess.messages.push({ role: 'model', text: aiResponse, isDumb: false });
+                renderAIMessageDOM(aiResponse, false);
+                syncMemoryToCloud();
+            } catch (err) {
+                const errText = `⚠️ **Error de conexión:** ${err.message}. Verifica la configuración de la variable de entorno \`GEMINI_API_KEY\`.`;
+                sess.messages.push({ role: 'model', text: errText, isDumb: false });
+                renderAIMessageDOM(errText, false);
+                syncMemoryToCloud();
+            } finally {
+                sendBtn.disabled = false;
+                userInput.focus();
+            }
+        });
+
+        // --- Initial Boot ---
+        applySettingsToUI();
+        renderSessionsList();
+        initCloudMemory();
+
+        // --- PWA Service Worker Registration ---
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch((err) => {
+                    console.warn('No se pudo registrar el Service Worker:', err);
+                });
+            });
+        }
+    </script>
+</body>
+</html>
