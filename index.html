@@ -1013,12 +1013,16 @@
                     </div>
 
                     <!-- Estado de API Secret -->
-                    <div class="bg-gemini-bg p-3 rounded-xl border border-gemini-hover flex items-center justify-between">
-                        <div class="flex items-center gap-2">
-                            <i class="fa-solid fa-shield-halved text-emerald-400"></i>
-                            <span class="text-gemini-text">Secret <code class="text-blue-300">GEMINI_API_KEY</code></span>
+                    <div class="bg-gemini-bg p-3.5 rounded-xl border border-gemini-hover space-y-2">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid fa-key text-emerald-400"></i>
+                                <span class="font-semibold text-gemini-text">Clave API (<code class="text-blue-300">GEMINI_API_KEY</code>)</span>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-semibold">Auto / Manual</span>
                         </div>
-                        <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-semibold">Conectada</span>
+                        <p class="text-[11px] text-gemini-subtext">Si el entorno inyecta el secret automáticamente, déjalo en blanco. Si la ejecutas fuera, pégala aquí:</p>
+                        <input type="password" id="setting-manual-apikey" value="${escapeHtml(appSettings.manualApiKey || '')}" placeholder="AIzaSy... (opcional si usas Secrets)" class="w-full bg-gemini-surface border border-gemini-hover rounded-lg px-3 py-1.5 text-gemini-text focus:outline-none focus:border-blue-500 font-mono text-xs">
                     </div>
 
                     <div class="flex gap-2 pt-1">
@@ -1052,6 +1056,7 @@
                 appSettings.customInstruction = document.getElementById('setting-custom-sys').value.trim();
                 appSettings.chatMemoryEnabled = document.getElementById('setting-memory-enabled').checked;
                 appSettings.memoryWindow = parseInt(memSlider.value, 10) || 20;
+                appSettings.manualApiKey = document.getElementById('setting-manual-apikey').value.trim();
                 saveSettings();
                 closeModal();
             });
@@ -1582,7 +1587,7 @@
                 }
             };
 
-            const apiKey = getEnvGeminiApiKey();
+            const apiKey = (appSettings.manualApiKey && appSettings.manualApiKey.trim()) || getEnvGeminiApiKey() || "";
             const modelsToTry = modelSwitcher.value === 'flash-lite'
                 ? ['gemini-2.5-flash-lite', 'gemini-3-flash-preview']
                 : ['gemini-3-flash-preview', 'gemini-2.5-flash'];
@@ -1590,7 +1595,7 @@
             let lastError = null;
 
             for (const modelName of modelsToTry) {
-                const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
 
                 for (let attempt = 0; attempt <= delays.length; attempt++) {
                     try {
